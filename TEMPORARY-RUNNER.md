@@ -13,4 +13,4 @@ Official references:
 - https://docs.github.com/en/actions/reference/security/secure-use
 - https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/remove-runners
 
-Acceptance requires a real disposable host and a single-job lifecycle test. Do not enable fallback until that test passes. No provisioning or paid capacity is authorized by this document.
+Current-phase acceptance: retain the official runner operating procedure and reuse owner-confirmed prior runner validation; do not repeat installation or purchase a new VPS merely to close this phase. A fresh JIT lifecycle and disposal test is deferred until fallback is needed. This deferral is not evidence that JIT auto-deregistration or disposal has passed. Do not enable fallback until its applicable safety and lifecycle gates pass. No provisioning or paid capacity is authorized by this document.
