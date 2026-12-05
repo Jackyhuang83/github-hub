@@ -6,7 +6,7 @@ For a GitHub Pro allowance of USD 18/month, the routine ceiling is USD 12.60 (70
 
 Use the official metered usage report for actual consumption and the official billing API where authorized. A zero overage budget is a separate control; do not mistake gross usage or zero net charges for remaining included compute. Account for delayed reporting. Never store personal billing reports or authentication credentials in this public repository.
 
-Before routine CI, compare reported eligible usage plus pending-job estimates against the routine ceiling. If reporting is missing or stale, avoid discretionary heavy jobs; do not waive mandatory safety and release gates. Reserve capacity for necessary regression and urgent fixes. No automatic purchases or persistent self-hosted fallback. Record measured usage and reconcile against billing after each batch.
+Before routine CI, compare reported eligible usage plus pending-job estimates against the routine ceiling. If reporting is missing or stale, avoid discretionary heavy jobs; do not waive mandatory safety and release gates. Reserve capacity for necessary regression and urgent fixes. No automatic purchases or persistent self-hosted fallback. Record measured job runtimes and clearly labeled cost estimates after each batch. Reconcile them against the official usage report when available. Automated billing API integration and personal billing access are optional, not required.
 
 Official references:
 - https://docs.github.com/en/billing/concepts/product-billing/github-actions
@@ -14,4 +14,4 @@ Official references:
 - https://docs.github.com/en/billing/tutorials/automate-usage-reporting
 - https://docs.github.com/en/billing/tutorials/gather-insights
 
-Acceptance: verify the actual account allowance, spending block, current eligible usage, and a measured before/after sample. This policy alone does not enforce an account budget or demonstrate savings.
+Current-phase acceptance: record the owner-confirmed zero-overage spending block, 70/30 allocation policy, and measured CI runtime estimates. An actual billing API integration or mandatory report upload is not required. Do not label estimates as billed usage or claim verified cost savings without official billing evidence.
