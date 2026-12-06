@@ -6,14 +6,14 @@ umask 077
 ulimit -c 0
 unset HUB_PAT GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN
 fail() { printf 'HUB_BLOCKED: %s\n' "$1" >&2; exit 1; }
-[[ $# == 6 || $# == 7 ]] || fail 'usage: bootstrap.sh OWNER/REPO COMMIT VERSION TRUSTED_KEY MANIFEST SIGNATURE [--execute]'
+[[ $# == 6 || $# == 7 ]] || fail 'usage: bootstrap.sh OWNER/REPO COMMIT VERSION TRUSTED_KEY MANIFEST SIGNATURE [--verify-only|--execute|--download]'
 repo=$1 ref=$2 version=$3 key=$4 manifest=$5 signature=$6 mode=${7:---verify-only}
 [[ $repo =~ ^[A-Za-z0-9-]+/[A-Za-z0-9][A-Za-z0-9_.-]*$ && $ref =~ ^[a-f0-9]{40}$ && $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'invalid repository, commit or version'
-[[ $mode == --verify-only || $mode == --execute ]] || fail 'invalid mode'
+[[ $mode == --verify-only || $mode == --execute || $mode == --download ]] || fail 'invalid mode'
 safe_path() { [[ $1 =~ ^[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$ && ${#1} -le 512 ]]; }
 safe_path "$manifest" && safe_path "$signature" && [[ $manifest != "$signature" ]] || fail 'invalid metadata paths'
 [[ -f $key && ! -L $key ]] || fail 'trusted signing public key required'
-for cmd in curl jq openssl sha256sum mktemp env bash; do command -v "$cmd" >/dev/null || fail 'missing dependency'; done
+for cmd in curl jq openssl sha256sum mktemp env bash cat; do command -v "$cmd" >/dev/null || fail 'missing dependency'; done
 work=$(mktemp -d /tmp/hub-bootstrap.XXXXXXXX)
 cleanup() { unset HUB_PAT; rm -rf -- "$work"; }
 trap cleanup EXIT
@@ -43,6 +43,13 @@ fetch "$asset" "$work/payload.sh"
 unset HUB_PAT
 actual=$(sha256sum "$work/payload.sh"); [[ ${actual%% *} == "$digest" ]] || fail 'payload digest mismatch'
 env -i PATH="$PATH" bash --noprofile --norc -n "$work/payload.sh" >/dev/null 2>&1 || fail 'payload syntax rejected'
+# Download mode emits only authenticated bytes on stdout, never executes them.
+# The caller must use a protected staging file and check our exit status.
+if [[ $mode == --download ]]; then
+    printf 'HUB_SIGNATURE_AND_DIGEST_PASS\n' >&2
+    cat -- "$work/payload.sh"
+    exit 0
+fi
 printf 'HUB_SIGNATURE_AND_DIGEST_PASS\n'
 if [[ $mode == --execute ]]; then
     env -i PATH="$PATH" HOME="${HOME:-/root}" TERM="${TERM:-dumb}" bash --noprofile --norc "$work/payload.sh"
